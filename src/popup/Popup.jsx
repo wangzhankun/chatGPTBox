@@ -6,7 +6,6 @@ import {
   setUserConfig,
 } from '../config/index.mjs'
 import './styles.scss'
-import { MarkGithubIcon } from '@primer/octicons-react'
 import Browser from 'webextension-polyfill'
 import { isMobile } from '../utils/index.mjs'
 import { useTranslation } from 'react-i18next'
@@ -25,37 +24,14 @@ import { Tabs } from '../components/ui/Tabs.jsx'
 const logo = Browser.runtime.getURL('logo.png')
 
 // eslint-disable-next-line react/prop-types
-function Footer({ currentVersion, latestVersion }) {
+function Footer({ currentVersion }) {
   const { t } = useTranslation()
 
   return (
     <footer className="cgb-popup-footer">
       <div className="cgb-popup-footer__version">
         <span>{`${t('Current Version')}: ${currentVersion}`}</span>
-        {currentVersion && latestVersion ? (
-          currentVersion >= latestVersion ? (
-            <span className="cgb-badge cgb-badge--success">{t('Latest')}</span>
-          ) : (
-            <a
-              className="cgb-badge cgb-badge--accent"
-              href={'https://github.com/ChatGPTBox-dev/chatGPTBox/releases/tag/v' + latestVersion}
-              target="_blank"
-              rel="nofollow noopener noreferrer"
-            >
-              {`${t('Latest')}: ${latestVersion}`}
-            </a>
-          )
-        ) : null}
       </div>
-      <a
-        className="cgb-popup-footer__link"
-        href="https://github.com/ChatGPTBox-dev/chatGPTBox"
-        target="_blank"
-        rel="nofollow noopener noreferrer"
-      >
-        <span>{t('Help | Changelog ')}</span>
-        <MarkGithubIcon size={15} aria-hidden="true" />
-      </a>
     </footer>
   )
 }
@@ -65,7 +41,6 @@ function Popup() {
   const [config, setConfig] = useState(defaultConfig)
   const [configLoaded, setConfigLoaded] = useState(false)
   const [currentVersion, setCurrentVersion] = useState('')
-  const [latestVersion, setLatestVersion] = useState('')
   const [tabIndex, setTabIndex] = useState(0)
   const initialConfigLoadGateRef = useRef(null)
   if (!initialConfigLoadGateRef.current) {
@@ -127,14 +102,6 @@ function Popup() {
       i18n.changeLanguage(lang)
     })
     setCurrentVersion(Browser.runtime.getManifest().version.replace('v', ''))
-    fetch('https://api.github.com/repos/ChatGPTBox-dev/chatGPTBox/releases/latest')
-      .then((response) => response.json())
-      .then((data) => {
-        if (data?.tag_name) setLatestVersion(data.tag_name.replace('v', ''))
-      })
-      .catch(() => {
-        // Ignore offline or rate-limited GitHub release checks.
-      })
     const initialConfigLoadGate = initialConfigLoadGateRef.current
     getUserConfig()
       .then((loadedConfig) => {
@@ -205,7 +172,7 @@ function Popup() {
       <header className="cgb-popup-header">
         <div className="cgb-popup-header__brand">
           <img src={logo} alt="" width="24" height="24" className="cgb-popup-header__logo" />
-          <h1 className="cgb-popup-header__title">ChatGPTBox</h1>
+          <h1 className="cgb-popup-header__title">LumoPage</h1>
         </div>
         {currentVersion ? <span className="cgb-badge">v{currentVersion}</span> : null}
       </header>
@@ -229,7 +196,7 @@ function Popup() {
         ) : null}
       </main>
 
-      <Footer currentVersion={currentVersion} latestVersion={latestVersion} />
+      <Footer currentVersion={currentVersion} />
     </div>
   )
 }

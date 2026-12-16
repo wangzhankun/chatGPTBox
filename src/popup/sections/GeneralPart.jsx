@@ -966,7 +966,7 @@ export function GeneralPart({
           const data = await Browser.storage.local.get(null)
           downloadBlob(
             JSON.stringify(data, null, 2),
-            'chatgptbox-data.json',
+            'lumopage-data.json',
             'application/json;charset=utf-8',
           )
         }}

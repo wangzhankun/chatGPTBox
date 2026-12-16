@@ -1,14 +1,17 @@
-# ChatGPTBox Architecture and Agent Guide
+# LumoPage Architecture and Agent Guide
 
 Use this file as the starting point for changes in this repository. It records the runtime
 boundaries and project-specific workflows that are easy to miss from a directory listing.
 
 ## 1. Project Overview
 
-ChatGPTBox is a client-only, cross-browser extension that injects AI chat, page/selection tools,
+LumoPage is a client-only, cross-browser extension that injects AI chat, page/selection tools,
 and site-specific integrations into web pages. There is no repository-owned application server.
 The extension talks directly to configured AI providers or their web applications and persists
 user settings and conversation history through extension storage.
+
+LumoPage is an independent product. It does not provide a dedicated legacy ChatGPTBox migration
+path or compatibility guarantee.
 
 The UI uses Preact with React compatibility, JSX, and SCSS. Browser APIs are normally accessed
 through `webextension-polyfill`. Webpack 5 builds Chromium Manifest V3 packages targeting Chrome and

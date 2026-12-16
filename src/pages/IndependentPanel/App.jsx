@@ -583,7 +583,7 @@ function App() {
           </button>
           <div className="cgb-panel-brand">
             <img className="cgb-panel-brand__logo" src={logo} alt="" width="26" height="26" />
-            <h1 className="cgb-panel-topbar__title">ChatGPTBox</h1>
+            <h1 className="cgb-panel-topbar__title">LumoPage</h1>
           </div>
         </div>
         <div className="cgb-panel-topbar__actions">
