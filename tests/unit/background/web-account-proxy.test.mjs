@@ -126,3 +126,36 @@ test('web account proxy reports a page connection failure', async () => {
     { code: 'MODEL_PROVIDER_PAGE_REQUIRED' },
   )
 })
+
+test('web account proxy reloads and reconnects when a stale provider tab has no bridge', async () => {
+  const port = createPort()
+  let connections = 0
+  let reloadedTabId = null
+  const tabs = {
+    async query() {
+      return [{ id: 7, url: 'https://www.qianwen.com/' }]
+    },
+    connect() {
+      connections += 1
+      if (connections === 1) throw new Error('Receiving end does not exist')
+      return port
+    },
+    async reload(tabId) {
+      reloadedTabId = tabId
+    },
+  }
+  const pending = createWebAccountProxy({ tabs }).generate({
+    provider: 'qwen',
+    question: 'question',
+    session: {},
+  })
+  const waitForRequest = setInterval(() => {
+    if (port.messages.some((message) => message.type === 'GENERATE_WEB_ACCOUNT_TEXT')) {
+      clearInterval(waitForRequest)
+      port.emitMessage({ answer: 'answer', done: true })
+    }
+  }, 0)
+  assert.equal((await pending).answer, 'answer')
+  assert.equal(reloadedTabId, 7)
+  assert.equal(connections, 2)
+})

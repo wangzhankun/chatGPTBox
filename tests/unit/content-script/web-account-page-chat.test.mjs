@@ -74,6 +74,66 @@ test('page chat waits for a send button rendered after editor input', async () =
   assert.equal(sent, true)
 })
 
+test('page chat waits until a provider enables its existing send button', async () => {
+  const dom = new JSDOM('<div contenteditable="true"></div><button disabled></button>')
+  const { document } = dom.window
+  const editor = document.querySelector('div')
+  const button = document.querySelector('button')
+  let sent = false
+  button.click = () => {
+    sent = true
+  }
+  document.execCommand = (_command, _showUI, value) => {
+    editor.textContent = value
+    return true
+  }
+  const pending = submitPageChat({
+    editor,
+    sendButtonSelector: 'button',
+    question: 'question',
+    documentRoot: document,
+    MutationObserverImpl: dom.window.MutationObserver,
+  })
+  button.disabled = false
+  button.setAttribute('aria-label', 'ready')
+  await pending
+  assert.equal(sent, true)
+})
+
+test('page chat emits beforeinput when direct insertion leaves the editor disabled', async () => {
+  const dom = new JSDOM(
+    '<div contenteditable="true"></div><button disabled aria-disabled="true"></button>',
+  )
+  const { document } = dom.window
+  const editor = document.querySelector('div')
+  const button = document.querySelector('button')
+  let sent = false
+  document.execCommand = (_command, _showUI, value) => {
+    editor.textContent = value
+    return true
+  }
+  editor.addEventListener('beforeinput', (event) => {
+    editor.textContent = event.data
+    button.disabled = false
+    button.setAttribute('aria-disabled', 'false')
+  })
+  button.click = () => {
+    sent = true
+  }
+  const pending = submitPageChat({
+    editor,
+    sendButton: button,
+    question: 'question',
+    documentRoot: document,
+    isSendButtonReady: (candidate) =>
+      !candidate.disabled && candidate.getAttribute('aria-disabled') !== 'true',
+  })
+  await Promise.resolve()
+  assert.equal(button.disabled, false)
+  await pending
+  assert.equal(sent, true)
+})
+
 test('page chat does not send an inserted question after cancellation', async () => {
   const dom = new JSDOM('<div contenteditable="true"></div><button></button>')
   const { document } = dom.window

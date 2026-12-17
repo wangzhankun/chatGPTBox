@@ -33,6 +33,7 @@ export function createQwenPageAdapter() {
       await submitPageChat({
         editor,
         sendButtonSelector: '[data-session-switch-target="send-query"], [aria-label="发送消息"]',
+        isSendButtonReady: (button) => !button.disabled,
         placeholderSelector: '[data-slate-placeholder="true"]',
         question,
         signal,

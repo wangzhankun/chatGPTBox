@@ -49,7 +49,7 @@ export function createWebAccountProxy({ tabs }) {
 
   return {
     async generate({ provider, question, session, model, signal, onUpdate }) {
-      const tabId = await resolveTab(provider)
+      let tabId = await resolveTab(provider)
       if (signal?.aborted) throw createError('MODEL_GATEWAY_ABORTED', provider)
       let port
       try {
@@ -57,7 +57,15 @@ export function createWebAccountProxy({ tabs }) {
           name: `${WEB_ACCOUNT_PROXY_PORT_PREFIX}${provider}:${crypto.randomUUID()}`,
         })
       } catch {
-        throw createError('MODEL_PROVIDER_PAGE_REQUIRED', provider)
+        try {
+          await tabs.reload(tabId)
+          tabId = await resolveTab(provider)
+          port = tabs.connect(tabId, {
+            name: `${WEB_ACCOUNT_PROXY_PORT_PREFIX}${provider}:${crypto.randomUUID()}`,
+          })
+        } catch {
+          throw createError('MODEL_PROVIDER_PAGE_REQUIRED', provider)
+        }
       }
       return new Promise((resolve, reject) => {
         let answer = ''

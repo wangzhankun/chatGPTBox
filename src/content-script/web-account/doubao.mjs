@@ -31,6 +31,8 @@ export function createDoubaoPageAdapter() {
         editor,
         sendButtonSelector:
           '#flow-end-msg-send, [data-testid="chat_input_send_button"], [data-chat-action="send"]',
+        isSendButtonReady: (button) =>
+          !button.disabled && button.getAttribute('aria-disabled') !== 'true',
         question,
         signal,
       })

@@ -22,12 +22,18 @@ export function readEditorText(editor, placeholderSelector) {
   return clone.textContent?.replace(/\uFEFF/g, '').trim() ?? ''
 }
 
-function waitForElement({ documentRoot, selector, signal, MutationObserverImpl }) {
-  const existing = documentRoot.querySelector(selector)
+function waitForElement({ documentRoot, selector, signal, MutationObserverImpl, predicate }) {
+  const findElement = () => {
+    for (const element of documentRoot.querySelectorAll(selector)) {
+      if (predicate(element)) return element
+    }
+    return null
+  }
+  const existing = findElement()
   if (existing) return Promise.resolve(existing)
   const { promise, resolve, reject } = Promise.withResolvers()
   const observer = new MutationObserverImpl(() => {
-    const element = documentRoot.querySelector(selector)
+    const element = findElement()
     if (!element) return
     cleanup()
     resolve(element)
@@ -60,6 +66,18 @@ export async function submitPageChat({
   signal,
   documentRoot = document,
   MutationObserverImpl = globalThis.MutationObserver,
+  isSendButtonReady = (button) =>
+    !button?.disabled && button?.getAttribute('aria-disabled') !== 'true',
+  insertInputEvent = (target, value, documentObject) => {
+    target.dispatchEvent(
+      new documentObject.defaultView.InputEvent('beforeinput', {
+        inputType: 'insertText',
+        data: value,
+        bubbles: true,
+        cancelable: true,
+      }),
+    )
+  },
 }) {
   if (signal?.aborted) throw abortError()
   if (readEditorText(editor, placeholderSelector)) throw new Error('PROVIDER_DRAFT_NOT_EMPTY')
@@ -78,12 +96,20 @@ export async function submitPageChat({
   if (!readEditorText(editor, placeholderSelector).includes(question)) {
     throw new Error('PROVIDER_INPUT_FAILED')
   }
-  sendButton ||= await waitForElement({
-    documentRoot,
-    selector: sendButtonSelector,
-    signal,
-    MutationObserverImpl,
-  })
+  sendButton ||= documentRoot.querySelector(sendButtonSelector)
+  if (insertInputEvent && sendButton && !isSendButtonReady(sendButton)) {
+    await insertInputEvent(editor, question, documentRoot)
+    if (signal?.aborted) throw abortError()
+  }
+  if (!sendButton || !isSendButtonReady(sendButton)) {
+    sendButton = await waitForElement({
+      documentRoot,
+      selector: sendButtonSelector,
+      signal,
+      MutationObserverImpl,
+      predicate: isSendButtonReady,
+    })
+  }
   if (signal?.aborted) throw abortError()
   sendButton.click()
 }
