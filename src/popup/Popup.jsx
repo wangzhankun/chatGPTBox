@@ -7,7 +7,6 @@ import {
 } from '../config/index.mjs'
 import './styles.scss'
 import Browser from 'webextension-polyfill'
-import { isMobile } from '../utils/index.mjs'
 import { useTranslation } from 'react-i18next'
 import {
   buildConfigRollbackPatch,
@@ -19,6 +18,10 @@ import { GeneralPart } from './sections/GeneralPart'
 import { FeaturePages } from './sections/FeaturePages'
 import { AdvancedPart } from './sections/AdvancedPart'
 import { ModulesPart } from './sections/ModulesPart'
+import { ApiModes } from './sections/ApiModes'
+import { PreferencesPart } from './sections/PreferencesPart.jsx'
+import { VideoSummarySettings } from './sections/VideoSummarySettings.jsx'
+import ToolbarPopup from './ToolbarPopup.jsx'
 import { Tabs } from '../components/ui/Tabs.jsx'
 
 const logo = Browser.runtime.getURL('logo.png')
@@ -36,12 +39,13 @@ function Footer({ currentVersion }) {
   )
 }
 
-function Popup() {
+function SettingsPage() {
   const { t, i18n } = useTranslation()
   const [config, setConfig] = useState(defaultConfig)
   const [configLoaded, setConfigLoaded] = useState(false)
   const [currentVersion, setCurrentVersion] = useState('')
   const [tabIndex, setTabIndex] = useState(0)
+  const [modelTab, setModelTab] = useState(0)
   const initialConfigLoadGateRef = useRef(null)
   if (!initialConfigLoadGateRef.current) {
     initialConfigLoadGateRef.current = Promise.withResolvers()
@@ -128,32 +132,58 @@ function Popup() {
     }
   }, [i18n.language])
 
-  const search = new URLSearchParams(window.location.search)
-  const isPopupMode = !isMobile() && search.get('popup') === 'true'
-
   const tabItems = [
     {
-      id: 'general',
-      label: t('General'),
+      id: 'models',
+      label: t('Models and providers'),
       content: (
-        <GeneralPart
-          config={config}
-          updateConfig={updateConfig}
-          getPersistedConfig={getPersistedConfig}
-          getCommittedConfig={getCommittedConfig}
-          setTabIndex={setTabIndex}
+        <Tabs
+          ariaLabel={t('Models and providers')}
+          selectedIndex={modelTab}
+          onSelect={setModelTab}
+          variant="pills"
+          items={[
+            {
+              id: 'default-model',
+              label: t('Default model'),
+              content: (
+                <GeneralPart
+                  config={config}
+                  updateConfig={updateConfig}
+                  getPersistedConfig={getPersistedConfig}
+                  getCommittedConfig={getCommittedConfig}
+                  onEditApiModes={() => setModelTab(1)}
+                />
+              ),
+            },
+            {
+              id: 'api-modes',
+              label: t('API Modes'),
+              content: <ApiModes config={config} updateConfig={updateConfig} />,
+            },
+          ]}
         />
       ),
     },
     {
-      id: 'feature-pages',
-      label: t('Feature Pages'),
-      content: <FeaturePages config={config} updateConfig={updateConfig} />,
+      id: 'web-tools',
+      label: t('Web tools'),
+      content: <ModulesPart config={config} updateConfig={updateConfig} />,
     },
     {
-      id: 'modules',
-      label: t('Modules'),
-      content: <ModulesPart config={config} updateConfig={updateConfig} />,
+      id: 'video-summary',
+      label: t('Video summary'),
+      content: <VideoSummarySettings config={config} updateConfig={updateConfig} />,
+    },
+    {
+      id: 'preferences',
+      label: t('Appearance and shortcuts'),
+      content: (
+        <div className="cgb-settings-stack">
+          <PreferencesPart config={config} updateConfig={updateConfig} />
+          <FeaturePages config={config} updateConfig={updateConfig} />
+        </div>
+      ),
     },
     {
       id: 'advanced',
@@ -164,9 +194,7 @@ function Popup() {
 
   return (
     <div
-      className={`cgb-root cgb-popup-shell ${
-        isPopupMode ? 'container-popup-mode' : 'container-page-mode'
-      }`}
+      className="cgb-root cgb-popup-shell container-page-mode"
       data-theme={config.themeMode || 'auto'}
     >
       <header className="cgb-popup-header">
@@ -174,7 +202,6 @@ function Popup() {
           <img src={logo} alt="" width="24" height="24" className="cgb-popup-header__logo" />
           <h1 className="cgb-popup-header__title">LumoPage</h1>
         </div>
-        {currentVersion ? <span className="cgb-badge">v{currentVersion}</span> : null}
       </header>
 
       <main className="cgb-popup-main">
@@ -186,7 +213,7 @@ function Popup() {
             }}
           >
             <Tabs
-              ariaLabel="Settings sections"
+              ariaLabel={t('Settings')}
               items={tabItems}
               selectedIndex={tabIndex}
               onSelect={setTabIndex}
@@ -201,4 +228,7 @@ function Popup() {
   )
 }
 
-export default Popup
+export default function Popup() {
+  const isToolbarPopup = new URLSearchParams(window.location.search).get('popup') === 'true'
+  return isToolbarPopup ? <ToolbarPopup /> : <SettingsPage />
+}
