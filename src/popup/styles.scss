@@ -43,17 +43,6 @@
     margin-inline: auto;
   }
 
-  .container-popup-mode {
-    inline-size: 30rem;
-    max-inline-size: 100dvi;
-    min-block-size: 36rem;
-    max-block-size: 38rem;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    scrollbar-color: var(--cgb-scrollbar-thumb) var(--cgb-scrollbar-track);
-    scrollbar-gutter: stable;
-  }
-
   .cgb-popup-header {
     position: sticky;
     inset-block-start: 0;

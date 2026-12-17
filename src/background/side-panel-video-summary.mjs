@@ -238,12 +238,11 @@ export function createVideoSummarySidePanelController({
       return { openPromise: Promise.resolve({ ok: false }) }
     }
 
-    const request = {
-      id: generateId(),
-      tabId: context.tabId,
-      windowId: context.windowId,
-      pageIdentity: context.pageIdentity,
-    }
+    return openRequest(context)
+  }
+
+  function openRequest(context) {
+    const request = { ...context, id: generateId() }
 
     // Queue first: the panel may boot and consume before `open` resolves.
     queue.set({ ...request, createdAt: Date.now() })

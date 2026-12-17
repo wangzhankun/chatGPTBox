@@ -10,7 +10,7 @@ export async function syncActionPanelBehavior(
   if (!sidePanel || typeof sidePanel.setPanelBehavior !== 'function') return
   try {
     await sidePanel.setPanelBehavior({
-      openPanelOnActionClick: clickIconAction === 'openSidePanel',
+      openPanelOnActionClick: clickIconAction === 'openSidePanel' || clickIconAction === 'popup',
     })
   } catch (error) {
     console.warn('[background] Failed to sync sidePanel.setPanelBehavior:', error)
@@ -48,8 +48,16 @@ export async function handleActionClick(
     return
   }
 
-  const action = config?.clickIconAction || 'popup'
-  if (action === 'popup' || !(action in menuConfigImpl)) {
+  const action = config?.clickIconAction || 'openSidePanel'
+  if (action === 'popup') {
+    if (typeof launchSidePanelChat === 'function') {
+      launchSidePanelChat({ tab, focusOnly: true })
+      return
+    }
+    await openSettingsPage({ runtime, openUrlImpl })
+    return
+  }
+  if (!(action in menuConfigImpl)) {
     await openSettingsPage({ runtime, openUrlImpl })
     return
   }
@@ -85,8 +93,21 @@ export function registerActionClick({
 } = {}) {
   let cachedClickIconAction = null
 
+  async function syncToolbarAction(clickIconAction) {
+    try {
+      await actionApi?.setPopup?.({ popup: '' })
+    } catch (error) {
+      console.warn('[background] Failed to update toolbar popup:', error)
+    }
+    await syncActionPanelBehavior(clickIconAction, { sidePanel })
+  }
+
   if (actionApi?.onClicked?.addListener) {
     actionApi.onClicked.addListener((tab) => {
+      if (cachedClickIconAction === 'popup' && typeof launchSidePanelChat === 'function') {
+        launchSidePanelChat({ tab, focusOnly: true })
+        return
+      }
       if (
         cachedClickIconAction &&
         cachedClickIconAction in menuConfigImpl &&
@@ -104,8 +125,8 @@ export function registerActionClick({
 
   getUserConfigImpl()
     .then((config) => {
-      cachedClickIconAction = config?.clickIconAction || 'popup'
-      return syncActionPanelBehavior(cachedClickIconAction, { sidePanel })
+      cachedClickIconAction = config?.clickIconAction || 'openSidePanel'
+      return syncToolbarAction(cachedClickIconAction)
     })
     .catch((error) => {
       console.warn('[background] Failed to load initial clickIconAction:', error)
@@ -115,8 +136,8 @@ export function registerActionClick({
     storageApi.onChanged.addListener((changes, areaName) => {
       if (areaName && areaName !== 'local') return
       if (Object.hasOwn(changes, 'clickIconAction')) {
-        cachedClickIconAction = changes.clickIconAction?.newValue || 'popup'
-        syncActionPanelBehavior(cachedClickIconAction, { sidePanel })
+        cachedClickIconAction = changes.clickIconAction?.newValue || 'openSidePanel'
+        void syncToolbarAction(cachedClickIconAction)
       }
     })
   }
