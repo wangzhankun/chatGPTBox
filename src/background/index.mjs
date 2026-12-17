@@ -30,6 +30,7 @@ import {
   isUsingMoonshotApiModel,
   isUsingMistralApiModel,
   isUsingMoonshotWebModel,
+  getWebAccountProvider,
   isUsingOpenRouterApiModel,
   isUsingAimlApiModel,
   isUsingDeepSeekApiModel,
@@ -72,7 +73,7 @@ import {
 import { generateAnswersWithBardWebApi } from '../services/apis/bard-web.mjs'
 import { generateAnswersWithClaudeWebApi } from '../services/apis/claude-web.mjs'
 import { generateAnswersWithMoonshotWebApi } from '../services/apis/moonshot-web.mjs'
-import { isUsingModelName } from '../utils/model-name-convert.mjs'
+import { getModelValue, isUsingModelName } from '../utils/model-name-convert.mjs'
 import {
   clearProxyReconnectErrorSuppression,
   consumeProxyReconnectErrorSuppression,
@@ -103,6 +104,8 @@ import { createVideoSummaryCoordinator } from './video-summary-coordinator.mjs'
 import { authenticateVideoSummaryOffscreenPort } from './video-summary-port-auth.mjs'
 import { createVideoSummaryRouter } from './video-summary-router.mjs'
 import { createYouTubePageDataReader, createYouTubePageDataResponse } from './youtube-page-data.mjs'
+import { createWebAccountProxy } from './web-account-proxy.mjs'
+import { pushRecord, setAbortController } from '../services/apis/shared.mjs'
 
 const EXTENSION_URL_PREFIX = Browser.runtime.getURL('')
 const POPUP_PAGE_URL = Browser.runtime.getURL('popup.html')
@@ -174,6 +177,7 @@ const videoSummaryChatgptProxy = createVideoSummaryChatgptProxy({
   },
   logger: videoSummaryLogger,
 })
+const webAccountProxy = createWebAccountProxy({ tabs: Browser.tabs })
 const modelTextDispatcher = createModelTextDispatcher({
   getUserConfig,
   getChatGptAccessToken,
@@ -181,6 +185,7 @@ const modelTextDispatcher = createModelTextDispatcher({
   getBingAccessToken,
   getBardCookies,
   generateWithChatgptPageProxy: (args) => videoSummaryChatgptProxy.generate(args),
+  generateWithWebAccountProxy: (args) => webAccountProxy.generate(args),
   generateAnswersWithChatgptWebApi,
   generateAnswersWithClaudeWebApi,
   generateAnswersWithMoonshotWebApi,
@@ -216,6 +221,7 @@ function describeModelTextSupport(_config, modelIdentity) {
     isUsingChatgptWebModel(candidate) ||
     isUsingClaudeWebModel(candidate) ||
     isUsingMoonshotWebModel(candidate) ||
+    Boolean(getWebAccountProvider(candidate)) ||
     isUsingBingWebModel(candidate) ||
     isUsingGeminiWebModel(candidate) ||
     isUsingCustomModel(candidate) ||
@@ -718,6 +724,34 @@ async function executeApi(
     // adapters call fetch directly, so gate every provider dispatch here.
     await ensureProviderRulesReady()
     if (!isLatestSessionRequest()) {
+      return
+    }
+    const webAccountProvider = getWebAccountProvider(session)
+    if (webAccountProvider) {
+      const { controller, cleanController } = setAbortController(connectionPort)
+      try {
+        const { answer, conversation } = await webAccountProxy.generate({
+          provider: webAccountProvider,
+          question: session.question,
+          session,
+          model: getModelValue(session),
+          signal: controller.signal,
+          onUpdate(answer) {
+            if (isLatestSessionRequest() && !controller.signal.aborted) {
+              port.postMessage({ answer, done: false, session })
+            }
+          },
+        })
+        if (!isLatestSessionRequest() || controller.signal.aborted) return
+        session.webAccountConversations = {
+          ...(session.webAccountConversations || {}),
+          ...(conversation && { [webAccountProvider]: conversation }),
+        }
+        pushRecord(session, session.question, answer)
+        port.postMessage({ answer, done: true, session })
+      } finally {
+        cleanController()
+      }
       return
     }
     if (isUsingChatgptWebModel(session)) {

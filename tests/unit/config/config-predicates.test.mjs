@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { afterEach, beforeEach, describe, test } from 'node:test'
 import {
   getNavigatorLanguage,
+  getWebAccountProvider,
   getPreferredLanguageKey,
   Models,
   defaultApiModeIds,
@@ -214,6 +215,19 @@ test('isUsingMoonshotWebModel detects moonshot web models', () => {
   assert.equal(isUsingMoonshotWebModel({ modelName: 'moonshotWebFree' }), true)
   assert.equal(isUsingMoonshotWebModel({ modelName: 'moonshotWebFreeK15' }), true)
   assert.equal(isUsingMoonshotWebModel({ modelName: 'chatgptFree35' }), false)
+})
+
+test('web account models resolve only their official provider', () => {
+  const cases = [
+    ['qwenWebFree', 'qwen'],
+    ['deepSeekWebFree', 'deepseek'],
+    ['deepSeekWebReasoner', 'deepseek'],
+    ['doubaoWebFree', 'doubao'],
+    ['moonshotWebFree', null],
+  ]
+  for (const [modelName, provider] of cases) {
+    assert.equal(getWebAccountProvider({ modelName }), provider)
+  }
 })
 
 test('isUsingGeminiWebModel detects bard/gemini web models', () => {

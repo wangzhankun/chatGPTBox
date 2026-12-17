@@ -365,5 +365,9 @@
   "Split the text into readable paragraphs": "Split the text into readable paragraphs",
   "Explain how the selected code works": "Explain how the selected code works",
   "Answer a question about the selected text": "Answer a question about the selected text",
-  "Run this custom action on the selected text": "Run this custom action on the selected text"
+  "Run this custom action on the selected text": "Run this custom action on the selected text",
+  "Please login at the qwen website first, then retry": "Please log in at https://www.qianwen.com first, then retry.",
+  "Please login at the deepseek website first, then retry": "Please log in at https://chat.deepseek.com first, then retry.",
+  "Please login at the doubao website first, then retry": "Please log in at https://www.doubao.com first, then retry.",
+  "Refresh the provider website and keep its tab open, then retry": "Refresh the provider website and keep its tab open, then retry."
 }

@@ -3,6 +3,7 @@ import {
   getUserConfig,
   isUsingBingWebModel,
   isUsingClaudeWebModel,
+  getWebAccountProvider,
   setAccessToken,
 } from '../config/index.mjs'
 import Browser from 'webextension-polyfill'
@@ -111,6 +112,18 @@ export function handlePortError(session, port, err, translate = t) {
     }
   }
   const message = typeof err?.message === 'string' ? err.message : ''
+  const webAccountProvider = getWebAccountProvider(session)
+  if (
+    webAccountProvider &&
+    ['MODEL_LOGIN_REQUIRED', 'UNAUTHORIZED'].includes(err?.code || message)
+  ) {
+    postError(translate(`Please login at the ${webAccountProvider} website first, then retry`))
+    return
+  }
+  if (webAccountProvider && message === 'MODEL_PROVIDER_PAGE_REQUIRED') {
+    postError(translate('Refresh the provider website and keep its tab open, then retry'))
+    return
+  }
   if (transportErrorSummaryKey) {
     const details = [
       translate(transportErrorSummaryKey),

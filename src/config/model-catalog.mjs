@@ -23,6 +23,9 @@ export const moonshotWebModelKeys = [
   'moonshotWebFreeK15',
   'moonshotWebFreeK15Think',
 ]
+export const qwenWebModelKeys = ['qwenWebFree']
+export const deepSeekWebModelKeys = ['deepSeekWebFree', 'deepSeekWebReasoner']
+export const doubaoWebModelKeys = ['doubaoWebFree']
 export const gptApiModelKeys = ['gptApiInstruct']
 export const chatgptApiModelKeys = [
   'chatgptApi4o_128k',
@@ -191,6 +194,18 @@ export const ModelGroups = {
   moonshotWebModelKeys: {
     value: moonshotWebModelKeys,
     desc: 'Kimi.Moonshot (Web)',
+  },
+  qwenWebModelKeys: {
+    value: qwenWebModelKeys,
+    desc: 'Qwen (Web)',
+  },
+  deepSeekWebModelKeys: {
+    value: deepSeekWebModelKeys,
+    desc: 'DeepSeek (Web)',
+  },
+  doubaoWebModelKeys: {
+    value: doubaoWebModelKeys,
+    desc: 'Doubao (Web)',
   },
   bingWebModelKeys: {
     value: bingWebModelKeys,
@@ -377,6 +392,10 @@ export const Models = {
     value: 'k1.5-thinking',
     desc: 'Kimi.Moonshot (Web k1.5 Thinking, 128k)',
   },
+  qwenWebFree: { value: 'default', desc: 'Qwen (Web)' },
+  deepSeekWebFree: { value: 'chat', desc: 'DeepSeek (Web)' },
+  deepSeekWebReasoner: { value: 'reasoner', desc: 'DeepSeek (Web, Thinking)' },
+  doubaoWebFree: { value: 'default', desc: 'Doubao (Web)' },
 
   bardWebFree: { value: '', desc: 'Gemini (Web)' },
 
@@ -731,6 +750,9 @@ for (const modelName of bingWebModelKeys) {
 export const defaultApiModeIds = [
   'claude2WebFree',
   'moonshotWebFree',
+  'qwenWebFree',
+  'deepSeekWebFree',
+  'doubaoWebFree',
   'ollamaModel',
   'customModel',
   'azureOpenAi',

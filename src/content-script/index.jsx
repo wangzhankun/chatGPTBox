@@ -31,6 +31,7 @@ import { changeLanguage } from 'i18next'
 import { initSession } from '../services/init-session.mjs'
 import { getChatGptAccessToken, registerPortListener } from '../services/wrappers.mjs'
 import { generateAnswersWithChatgptWebApi } from '../services/apis/chatgpt-web.mjs'
+import { registerWebAccountPageBridge } from './web-account/page-bridge.mjs'
 import WebJumpBackNotification from '../components/WebJumpBackNotification'
 import { getPortErrorMessage, shouldDelegatePortError } from './port-error.mjs'
 import { createDiagnosticLogger } from '../utils/diagnostic-logger.mjs'
@@ -759,6 +760,7 @@ function ensureChatGptPortListenerRegistered() {
 
 async function run() {
   try {
+    registerWebAccountPageBridge()
     ensureVideoSummaryChatgptProxyListenerRegistered()
     ensureChatGptPortListenerRegistered()
 

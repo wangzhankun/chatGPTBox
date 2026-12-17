@@ -307,5 +307,9 @@
   "Split the text into readable paragraphs": "将内容整理为易读段落",
   "Explain how the selected code works": "讲解所选代码的工作原理",
   "Answer a question about the selected text": "回答与所选内容相关的问题",
-  "Run this custom action on the selected text": "对所选内容执行此自定义操作"
+  "Run this custom action on the selected text": "对所选内容执行此自定义操作",
+  "Please login at the qwen website first, then retry": "请先在 https://www.qianwen.com 登录，然后重试。",
+  "Please login at the deepseek website first, then retry": "请先在 https://chat.deepseek.com 登录，然后重试。",
+  "Please login at the doubao website first, then retry": "请先在 https://www.doubao.com 登录，然后重试。",
+  "Refresh the provider website and keep its tab open, then retry": "请刷新服务页面并保持标签页打开，然后重试。"
 }

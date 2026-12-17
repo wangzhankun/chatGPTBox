@@ -423,6 +423,7 @@ test('every configured model family reaches an explicit dispatcher execution fam
     'chatgpt-web',
     'claude-web',
     'kimi-web',
+    'web-account',
     'bing-web',
     'gemini-web',
   ])
@@ -430,6 +431,9 @@ test('every configured model family reaches an explicit dispatcher execution fam
     chatgptWebModelKeys: 'chatgpt-web',
     claudeWebModelKeys: 'claude-web',
     moonshotWebModelKeys: 'kimi-web',
+    qwenWebModelKeys: 'web-account',
+    deepSeekWebModelKeys: 'web-account',
+    doubaoWebModelKeys: 'web-account',
     bingWebModelKeys: 'bing-web',
     bardWebModelKeys: 'gemini-web',
     chatgptApiModelKeys: 'openai-compatible',
@@ -469,6 +473,10 @@ test('every configured model family reaches an explicit dispatcher execution fam
         generateAnswersWithChatgptWebApi: adapter('chatgpt-web'),
         generateAnswersWithClaudeWebApi: adapter('claude-web'),
         generateAnswersWithMoonshotWebApi: adapter('kimi-web'),
+        generateWithWebAccountProxy: async ({ provider }) => {
+          selectedFamily = 'web-account'
+          return { answer: `web-account:${provider}` }
+        },
         generateAnswersWithBingWebApi: adapter('bing-web'),
         generateAnswersWithBardWebApi: adapter('gemini-web'),
         generateAnswersWithOpenAICompatibleApi: adapter('openai-compatible'),

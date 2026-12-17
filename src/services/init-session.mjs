@@ -32,6 +32,7 @@ import { t } from 'i18next'
  * @property {object|null} bard_conversationObj
  * @property {object|null} claude_conversation
  * @property {object|null} moonshot_conversation
+ * @property {Object.<string,object>|null} webAccountConversations
  */
 /**
  * @param {string|null} question
@@ -100,5 +101,7 @@ export function initSession({
     claude_conversation: null,
     // kimi.com
     moonshot_conversation: null,
+    // Qwen, DeepSeek, and Doubao web pages
+    webAccountConversations: {},
   }
 }

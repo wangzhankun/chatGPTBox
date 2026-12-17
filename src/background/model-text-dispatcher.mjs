@@ -18,6 +18,7 @@ import {
   isUsingMistralApiModel,
   isUsingMoonshotApiModel,
   isUsingMoonshotWebModel,
+  getWebAccountProvider,
   isUsingNvidiaNimApiModel,
   isUsingOllamaApiModel,
   isUsingOpenRouterApiModel,
@@ -336,6 +337,7 @@ async function callRoutedAdapter({
   toolPolicy,
 }) {
   const modelName = session.modelName
+  const webAccountProvider = getWebAccountProvider(session)
   const adapterOptions = {
     diagnostics: createSafeDiagnostics(dependencies.diagnosticSink),
   }
@@ -347,6 +349,21 @@ async function callRoutedAdapter({
   }
   if (signal?.aborted) throw createSafeGatewayError('MODEL_GATEWAY_ABORTED', { modelName })
   switch (route) {
+    case 'web-account': {
+      const result = await waitForAdapter(
+        dependencies.generateWithWebAccountProxy({
+          provider: webAccountProvider,
+          question,
+          session,
+          model: isUsingModelName('deepSeekWebReasoner', session) ? 'reasoner' : 'default',
+          signal,
+          onUpdate: (answer) => port.postMessage({ answer, done: false }),
+        }),
+        { signal, modelName },
+      )
+      port.postMessage({ answer: result.answer, done: true })
+      return
+    }
     case 'chatgpt-web-page': {
       if (typeof dependencies.generateWithChatgptPageProxy !== 'function')
         requireProviderPage(modelName)
@@ -498,6 +515,7 @@ function selectRoute(session, config) {
   }
   if (isUsingClaudeWebModel(session)) return 'claude-web'
   if (isUsingMoonshotWebModel(session)) return 'kimi-web'
+  if (getWebAccountProvider(session)) return 'web-account'
   if (isUsingBingWebModel(session)) return 'bing-web'
   if (isUsingGeminiWebModel(session)) return 'gemini-web'
   if (isUsingOpenAICompatibleApiSession(session)) return 'openai-compatible'

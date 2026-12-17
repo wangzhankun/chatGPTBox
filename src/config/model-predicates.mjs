@@ -11,6 +11,8 @@ import {
   claudeWebModelKeys,
   customApiModelKeys,
   deepSeekApiModelKeys,
+  deepSeekWebModelKeys,
+  doubaoWebModelKeys,
   githubThirdPartyApiModelKeys,
   googleApiModelKeys,
   gptApiModelKeys,
@@ -20,6 +22,7 @@ import {
   nvidiaNimApiModelKeys,
   ollamaApiModelKeys,
   openRouterApiModelKeys,
+  qwenWebModelKeys,
   xaiApiModelKeys,
 } from './model-catalog.mjs'
 
@@ -33,6 +36,25 @@ export function isUsingClaudeWebModel(configOrSession) {
 
 export function isUsingMoonshotWebModel(configOrSession) {
   return isInApiModeGroup(moonshotWebModelKeys, configOrSession)
+}
+
+export function isUsingQwenWebModel(configOrSession) {
+  return isInApiModeGroup(qwenWebModelKeys, configOrSession)
+}
+
+export function isUsingDeepSeekWebModel(configOrSession) {
+  return isInApiModeGroup(deepSeekWebModelKeys, configOrSession)
+}
+
+export function isUsingDoubaoWebModel(configOrSession) {
+  return isInApiModeGroup(doubaoWebModelKeys, configOrSession)
+}
+
+export function getWebAccountProvider(configOrSession) {
+  if (isUsingQwenWebModel(configOrSession)) return 'qwen'
+  if (isUsingDeepSeekWebModel(configOrSession)) return 'deepseek'
+  if (isUsingDoubaoWebModel(configOrSession)) return 'doubao'
+  return null
 }
 
 export function isUsingBingWebModel(configOrSession) {
